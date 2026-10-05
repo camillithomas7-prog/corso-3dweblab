@@ -44,6 +44,26 @@ head("Il tuo corso"); topbar($code, "", "corso.php"); ?>
         </div>
       </div>
       <?php continue; endif; ?>
+      <?php if (!$ll && !empty($matCat[(int)$c['id']])): $mm = $matCat[(int)$c['id']]; ?>
+    <details class="cat">
+      <summary>
+        <span class="n"><?= str_pad((string)($i+1), 2, '0', STR_PAD_LEFT) ?></span>
+        <span class="tt"><b><?= e($c['title']) ?></b><span><?= count($mm) === 1 ? 'Manuale PDF' : count($mm).' materiali PDF' ?></span></span>
+        <svg class="ar" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#6c7790"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"/></svg>
+      </summary>
+      <ul>
+        <?php foreach ($mm as $m): ?>
+        <li><a href="media.php?t=m&id=<?= (int)$m['id'] ?>" target="_blank" rel="noopener">
+          <span class="ic"><svg width="15" height="15" viewBox="0 0 17 17" fill="none" stroke="#f0a6d8"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1.5h6l4 4v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z"/><path d="M10.5 1.5v4h4"/></svg></span>
+          <span class="lt"><?= e($m['title']) ?></span>
+          <span class="du">PDF</span>
+        </a></li>
+        <?php endforeach; ?>
+      </ul>
+    </details>
+      <?php continue; endif; ?>
       <?php if (!$ll): ?>
       <div class="cat soon">
         <div class="lk">
@@ -105,6 +125,18 @@ head("Il tuo corso"); topbar($code, "", "corso.php"); ?>
 
     <?php foreach ($cats as $c): $ll = $byCat[(int)$c['id']] ?? [];
       if (!$puo($c['id'])) continue;
+      if (!$ll && !empty($matCat[(int)$c['id']])): $mm = $matCat[(int)$c['id']]; ?>
+      <section style="margin-bottom:30px" id="mod-<?= (int)$c['id'] ?>">
+        <div style="margin-bottom:13px">
+          <h2 style="font-size:19px"><?= e($c['title']) ?></h2>
+          <?php if ($c['descr']): ?><p class="muted" style="font-size:14px;margin-top:5px"><?= e($c['descr']) ?></p><?php endif; ?>
+        </div>
+        <?php mat_list($mm); ?>
+        <?php foreach ($mm as $m): if (mat_tipo($m) === 'zip') continue; ?>
+          <div class="pdfv"><iframe src="media.php?t=m&id=<?= (int)$m['id'] ?>#view=FitH" title="<?= e($m['title']) ?>" loading="lazy"></iframe></div>
+        <?php break; endforeach; ?>
+      </section>
+      <?php continue; endif;
       if (!$ll): ?>
       <section style="margin-bottom:30px">
         <div style="margin-bottom:13px"><h2 style="font-size:19px"><?= e($c['title']) ?></h2></div>
