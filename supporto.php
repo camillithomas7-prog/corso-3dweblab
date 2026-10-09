@@ -8,6 +8,13 @@ db()->prepare("UPDATE messages SET read_user=1 WHERE code_id=? AND sender='admin
 $last = $msgs ? (int)end($msgs)['id'] : 0;
 $p = profile((int)$code['id']);
 $nome = $p ? trim($p['first_name']) : '';
+$pre = '';
+if (!empty($_GET['pkg'])) {
+    $q = db()->prepare('SELECT title FROM packages WHERE id=? AND published=1');
+    $q->execute([(int)$_GET['pkg']]);
+    if ($t = $q->fetchColumn())
+        $pre = "Ciao, vorrei prenotare il pacchetto \"$t\".\nIl mio numero di telefono è: \nDue righe sul mio progetto: ";
+}
 
 /** «Oggi», «Ieri» o la data per esteso. */
 function giorno(string $ts): string {
@@ -58,7 +65,7 @@ head('Supporto'); topbar($code, '', 'supporto.php'); ?>
 
   <form class="mbarr" id="form">
     <textarea id="txt" rows="1" placeholder="Scrivi un messaggio" maxlength="4000"
-              autocomplete="off" autocapitalize="sentences"></textarea>
+              autocomplete="off" autocapitalize="sentences"><?= e($pre) ?></textarea>
     <button class="msend" type="submit" aria-label="Invia" disabled>
       <svg width="19" height="19" viewBox="0 0 18 18" fill="none" stroke="currentColor"
            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -110,6 +117,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) leggi();
 
 function altezza(){ tx.style.height='auto'; tx.style.height=Math.min(tx.scrollHeight,132)+'px'; }
 tx.addEventListener('input',()=>{ altezza(); sb.disabled=!tx.value.trim(); });
+if(tx.value.trim()){ altezza(); sb.disabled=false; tx.focus(); tx.setSelectionRange(tx.value.length,tx.value.length); }
 tx.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(min-width:760px)').matches){
     e.preventDefault(); fm.requestSubmit();
