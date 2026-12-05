@@ -169,6 +169,25 @@ function materiali_visibili(int $code_id): array {
 }
 
 /** Assegna i moduli di una riga d'ordine. Restituisce quelli nuovi. */
+/** L'ordine contiene almeno un prodotto collegato a un modulo del corso? */
+function ordine_ha_corso(array $line_items): bool {
+    $map = db()->query('SELECT needle FROM product_map')->fetchAll();
+    foreach ($line_items as $li) {
+        $campi = [(string)($li['product_id'] ?? ''), (string)($li['variant_id'] ?? ''),
+                  (string)($li['sku'] ?? ''), (string)($li['title'] ?? '')];
+        foreach ($map as $m) {
+            $ago = trim((string)$m['needle']);
+            if ($ago === '') continue;
+            foreach ($campi as $c) {
+                if ($c === '') continue;
+                if ($c === $ago) return true;
+                if (!ctype_digit($ago) && stripos($c, $ago) !== false) return true;
+            }
+        }
+    }
+    return false;
+}
+
 function assegna_da_ordine(int $code_id, array $line_items, string $order_ref = ''): array {
     $map = db()->query('SELECT needle, category_id FROM product_map')->fetchAll();
     if (!$map) return [];

@@ -67,10 +67,12 @@ $nome  = trim(($cust['first_name'] ?? '') . ' ' . ($cust['last_name'] ?? ''));
 if ($nome === '') $nome = trim((string)(($o['billing_address']['name'] ?? '')));
 $base  = ['oid'=>$oid, 'name'=>$name, 'mail'=>$mail];
 
-// L'ordine contiene il corso? Se non ho impostato filtri, vale ogni ordine.
+// L'ordine contiene il corso? Vale solo se un prodotto corrisponde ai filtri delle
+// Impostazioni o alla mappa prodotti → moduli. Senza nessuna corrispondenza l'ordine
+// e' di un altro prodotto dello store e NON deve ricevere l'email del corso.
 $filtri = array_filter(array_map('trim', explode(',', (string)setting('shopify_match', ''))));
-$ok = !$filtri;
-if ($filtri) {
+$ok = ordine_ha_corso($o['line_items'] ?? []);
+if (!$ok && $filtri) {
     foreach (($o['line_items'] ?? []) as $li) {
         foreach ([$li['product_id'] ?? '', $li['variant_id'] ?? '', $li['sku'] ?? '', $li['title'] ?? ''] as $v) {
             foreach ($filtri as $f) {

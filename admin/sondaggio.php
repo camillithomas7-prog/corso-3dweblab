@@ -18,6 +18,36 @@ if (!$qz) {
 }
 $qid = (int)$qz['id'];
 
+// una riga per corsista, una colonna per domanda
+if (($_GET['export'] ?? '') === 'csv') {
+    $d = db()->prepare('SELECT * FROM vq_questions WHERE quiz_id=? ORDER BY pos, id');
+    $d->execute([$qid]); $d = $d->fetchAll();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="sondaggio-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    $head = ['Nome', 'Cognome', 'Email', 'Telefono', 'Codice', 'Compilato il'];
+    foreach ($d as $x) $head[] = $x['label'];
+    fputcsv($out, $head, ';');
+    $r = db()->prepare("SELECT c.id, c.code, p.first_name, p.last_name, p.email, p.phone_cc, p.phone, v.done_at
+                        FROM vq_done v JOIN codes c ON c.id=v.code_id
+                        LEFT JOIN profiles p ON p.code_id=c.id
+                        WHERE v.quiz_id=? ORDER BY v.done_at DESC");
+    $r->execute([$qid]);
+    $g = db()->prepare('SELECT question_id, value FROM vq_answers WHERE code_id=?');
+    foreach ($r as $x) {
+        $g->execute([(int)$x['id']]);
+        $ris = [];
+        foreach ($g->fetchAll() as $a) $ris[(int)$a['question_id']] = $a['value'];
+        $riga = [$x['first_name'] ?? '', $x['last_name'] ?? '', $x['email'] ?? '',
+                 trim(($x['phone_cc'] ?? '') . ' ' . ($x['phone'] ?? '')), $x['code'],
+                 date('d/m/Y H:i', strtotime((string)$x['done_at']))];
+        foreach ($d as $q) $riga[] = $ris[(int)$q['id']] ?? '';
+        fputcsv($out, $riga, ';');
+    }
+    fclose($out); exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $a = $_POST['action'] ?? '';

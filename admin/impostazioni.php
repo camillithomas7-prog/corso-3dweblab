@@ -56,7 +56,7 @@ ahead('Impostazioni', 'impostazioni.php'); show_flash(); ?>
         <div class="hint">Shopify la mostra dopo aver creato il webhook. Senza, ogni chiamata viene rifiutata: è ciò che impedisce a chiunque di generare codici finti.</div></div>
       <div class="fld"><label>Quali ordini danno accesso</label>
         <input class="inp" name="shopify_match" value="<?= e($g('shopify_match')) ?>" placeholder="es. 8123456789012, CORSO3D">
-        <div class="hint">ID prodotto, SKU o parte del titolo, separati da virgola. <b>Vuoto = ogni ordine</b> genera un codice.</div></div>
+        <div class="hint">ID prodotto, SKU o parte del titolo, separati da virgola. Vale anche la mappa prodotti → moduli. <b>Se l'ordine non contiene nessuno di questi prodotti, non parte nessuna email</b>.</div></div>
     </div>
   </div>
 </div>
